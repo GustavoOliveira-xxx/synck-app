@@ -22,6 +22,10 @@ const tipos = {
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
   '.ico': 'image/x-icon',
+  '.css': 'text/css',
+  '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
 };
 
 // Sem as Variables do Supabase o site abre em "Servidor não configurado": também vale,
@@ -72,8 +76,27 @@ after(async () => {
   servidor?.close();
 });
 
-test('abre na subpasta do site', async () => {
+test('a raiz do site abre a página de apresentação', async () => {
   await page.goto(origem + BASE);
+  await page.waitForURL(origem + BASE + 'conheca/', { timeout: 20_000 });
+  await page.getByRole('heading', { level: 1, name: /Sua rotina, sincronizada com quem importa/ }).waitFor();
+});
+
+test('Entrar, Criar conta e Experimentar abrem as telas do app', async () => {
+  const destinos = [
+    ['.topo-acoes a.btn', 'login', TELA_LOGIN],
+    ['.heroi a.btn-cheio', 'signup', /Criar conta|Servidor não configurado/],
+    ['.heroi a.btn-fantasma', 'onboarding', TELA_INICIAL],
+  ];
+  for (const [botao, tela, texto] of destinos) {
+    await page.goto(origem + BASE + 'conheca/');
+    await page.locator(botao).click();
+    await page.waitForURL(origem + BASE + tela, { timeout: 20_000 });
+    await page.getByText(texto).first().waitFor({ timeout: 20_000 });
+  }
+});
+
+test('abre na subpasta do site', async () => {
   await page.getByText(TELA_INICIAL).first().waitFor({ timeout: 20_000 });
   assert.ok(page.url().startsWith(origem + BASE));
 });

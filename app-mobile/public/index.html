@@ -6,6 +6,57 @@
     <!-- viewport-fit=cover: ocupa a tela toda no iPhone (o app respeita o entalhe e a barra de gestos) -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
+    <!-- Pré-visualização ao compartilhar o link do site -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="SynCK" />
+    <meta property="og:title" content="SynCK · Sua rotina, sincronizada com quem importa" />
+    <meta
+      property="og:description"
+      content="Agenda, tarefas e planejamento compartilhados. Crie agendas, convide pessoas e todo mundo vê os mesmos compromissos, cada um com o acesso que você escolher."
+    />
+    <meta property="og:url" content="https://gustavooliveira-xxx.github.io/synck-app/" />
+    <meta
+      property="og:image"
+      content="https://gustavooliveira-xxx.github.io/synck-app/conheca/compartilhar.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Página de apresentação (conheca/): quem abre o endereço principal do site
+      // num navegador, sem sessão aberta, vê primeiro a apresentação do SynCK.
+      // Fica no app, sem desvio: aplicativo instalado na tela de início, sem
+      // internet, sessão aberta, volta do login com Google (?code=) e qualquer
+      // outro endereço do app (login, cadastro, links diretos).
+      (function () {
+        try {
+          if ((location.pathname.match(/\//g) || []).length > 2) return;
+          if (/[?&](code|error)=/.test(location.search)) return;
+          if (navigator.onLine === false) return;
+          if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone)
+            return;
+          for (var i = 0; i < localStorage.length; i++) {
+            if (/^sb-.+-auth-token$/.test(localStorage.key(i) || '')) return;
+          }
+        } catch (e) {
+          return;
+        }
+        // O endereço base vem do script do app (raiz do site ou subpasta, como no
+        // GitHub Pages). "interactive" chega antes de o app começar a rodar.
+        document.addEventListener('readystatechange', function conferir() {
+          if (document.readyState !== 'interactive') return;
+          document.removeEventListener('readystatechange', conferir);
+          var app = document.querySelector('script[src*="/_expo/static/js/"]');
+          if (!app) return;
+          var base = app.getAttribute('src').split('_expo/static/js/')[0];
+          var caminho = location.pathname;
+          if (caminho !== base && caminho + '/' !== base && caminho !== base + 'index.html') return;
+          document.documentElement.style.visibility = 'hidden';
+          location.replace(base + 'conheca/' + location.search + location.hash);
+        });
+      })();
+    </script>
     <!-- Instalar na tela de início (iPhone: Safari > Compartilhar > Adicionar à Tela de Início) -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

@@ -32,7 +32,7 @@ let navegador;
 const erros = [];
 
 function servirSite(pasta) {
-  const tipos = { '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.ttf': 'font/ttf' };
+  const tipos = { '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.ttf': 'font/ttf', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
   return http.createServer((req, res) => {
     const caminho = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (caminho !== SUBPASTA && !caminho.startsWith(`${SUBPASTA}/`)) {
@@ -40,6 +40,10 @@ function servirSite(pasta) {
       return res.end();
     }
     let arquivo = join(pasta, caminho.slice(SUBPASTA.length));
+    // Pasta com index.html própria (a página de apresentação em conheca/): serve a página dela.
+    if (arquivo.startsWith(pasta) && existsSync(join(arquivo, 'index.html')) && caminho.endsWith('/')) {
+      arquivo = join(arquivo, 'index.html');
+    }
     if (!arquivo.startsWith(pasta) || !existsSync(arquivo) || statSync(arquivo).isDirectory()) {
       arquivo = join(pasta, 'index.html');
     }
@@ -262,7 +266,11 @@ test('número no ícone acompanha as tarefas pendentes de hoje', async () => {
 
 test('primeiro acesso: apresentação e tela de login', async () => {
   const page = await abrirSessao();
+  // O endereço principal mostra a página de apresentação; "Experimentar" abre o app.
   await page.goto(base);
+  await page.waitForURL(`${base}/conheca/`);
+  await page.locator('.heroi a.btn-fantasma').click();
+  await page.waitForURL(`${base}/onboarding`);
   await semAbertura(page);
   await visivel(page, 'Sua rotina, sincronizada com quem importa.');
   await foto(page, '01-apresentacao');

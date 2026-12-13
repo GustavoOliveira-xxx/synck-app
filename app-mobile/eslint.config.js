@@ -16,6 +16,8 @@ module.exports = defineConfig([
       'ios/*',
       'coverage/*',
       '.expo/*',
+      // Página de apresentação do site: arquivos estáticos e bibliotecas copiadas.
+      'public/conheca/**',
     ],
   },
   {

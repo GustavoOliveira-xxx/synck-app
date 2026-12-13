@@ -11,3 +11,5 @@ dist-site
 src/widgets/simbolo.ts
 # Gerado por ck-group/marca/gerar_vinheta.py
 src/components/brand/vinheta/dados.json
+# Página de apresentação do site: arquivos estáticos e bibliotecas copiadas sem alteração
+public/conheca

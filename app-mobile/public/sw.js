@@ -1,8 +1,12 @@
 // Service worker: guarda os arquivos do app no aparelho para que ele abra
 // mesmo sem internet (os dados vêm do armazenamento do próprio app).
 // Chamadas ao servidor (Supabase) nunca passam por aqui: vão direto para a rede.
-const CACHE = 'synck-v3';
+const CACHE = 'synck-v4';
 const SHELL = new URL('./', self.location).href;
+// Página de apresentação (conheca/): fica fora do service worker e do modo
+// offline. Os arquivos dela não mudam de nome entre versões, então vêm sempre
+// do servidor (cache normal do navegador), nunca de uma cópia antiga guardada aqui.
+const APRESENTACAO = new URL('conheca/', self.location).href;
 
 // Na instalação guarda a página e todos os arquivos JavaScript do app
 // (lista gerada na publicação em precache.json). Assim o app abre sem internet
@@ -45,6 +49,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.href.startsWith(APRESENTACAO)) return;
 
   // Páginas: tenta a rede (versão mais nova); sem internet, usa a cópia guardada.
   if (request.mode === 'navigate') {

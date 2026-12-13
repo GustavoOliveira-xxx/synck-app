@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SynCK · Sua rotina, sincronizada com quem importa</title>
+<meta name="description" content="SynCK: agenda, tarefas e planejamento compartilhados para Android, iPhone, iPad e computador. Crie agendas, convide pessoas e todo mundo vê os mesmos compromissos, cada um com o acesso que você escolher.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="SynCK">
+<meta property="og:title" content="SynCK · Sua rotina, sincronizada com quem importa">
+<meta property="og:description" content="Agenda, tarefas e planejamento compartilhados. Crie agendas, convide pessoas e todo mundo vê os mesmos compromissos, cada um com o acesso que você escolher.">
+<meta property="og:url" content="https://gustavooliveira-xxx.github.io/synck-app/conheca/">
+<meta property="og:image" content="https://gustavooliveira-xxx.github.io/synck-app/conheca/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SynCK: sua rotina, sincronizada com quem importa.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="SynCK">
+<meta name="theme-color" content="#03302F">
+<link rel="preload" href="fontes/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="marcas/synck-hd.png" as="image">
+<link rel="stylesheet" href="estilo.css">
+<script>
+  // Aberta como aplicativo instalado (tela de início): vai direto para o app.
+  if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) location.replace('../');
+  // Decide cedo se a introdução roda, para não piscar.
+  (function () {
+    var d = document.documentElement;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('movimento-reduzido'); return; }
+    d.classList.add('preparando');
+    // A introdução aparece só na primeira visita da sessão.
+    try { if (!sessionStorage.getItem('synck-intro')) { d.classList.add('com-intro'); sessionStorage.setItem('synck-intro', '1'); } } catch (e) { d.classList.add('com-intro'); }
+  })();
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- Introdução: a logo nasce da névoa e a bola de cristal abre o portal para o orbe 3D -->
+<div class="intro" id="intro">
+  <div class="intro-nevoa" aria-hidden="true"></div>
+  <div class="intro-centro" aria-hidden="true">
+    <svg class="intro-anel" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" />
+      <circle cx="100" cy="100" r="80" />
+    </svg>
+    <img class="intro-logo" src="marcas/synck-hd.png" alt="" width="600" height="538">
+    <span class="intro-portal"></span>
+  </div>
+  <p class="intro-frase" aria-hidden="true"><span>sincronizando</span><span>quem importa</span></p>
+</div>
+
+<!-- Camadas fixas de fundo -->
+<canvas id="orbe" aria-hidden="true"></canvas>
+<div class="orbe-reserva" aria-hidden="true">
+  <div class="reserva-orbe"><span></span></div>
+  <div class="reserva-base"></div>
+</div>
+<div class="fundo-claro" aria-hidden="true"></div>
+<div class="rotulos-pessoas" aria-hidden="true">
+  <span class="rotulo" data-p="0"><i style="--c:#6FE3C6"></i><b>Ana</b><small>proprietária</small></span>
+  <span class="rotulo" data-p="1"><i style="--c:#FF6F4E"></i><b>Bruno</b><small>editor</small></span>
+  <span class="rotulo" data-p="2"><i style="--c:#CDB998"></i><b>Vó Lúcia</b><small>colaboradora</small></span>
+  <span class="rotulo" data-p="3"><i style="--c:#A9B8FF"></i><b>Theo</b><small>visualizador</small></span>
+</div>
+<div class="cursor" aria-hidden="true"><span class="cursor-anel"></span><span class="cursor-ponto"></span></div>
+
+<header class="topo">
+  <a class="marca" href="#topo" aria-label="SynCK, voltar ao início">
+    <span class="marca-selo"><img src="marcas/synck.webp" alt="Logo do SynCK" width="480" height="335"></span>
+    <span class="marca-nome">SynCK</span>
+  </a>
+  <nav class="ancoras" aria-label="Seções da página">
+    <a href="#sincronia">Sincronia</a>
+    <a href="#semana">Semana</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="#sem-internet">Sem internet</a>
+    <a href="#aparelhos">Aparelhos</a>
+  </nav>
+  <div class="topo-acoes">
+    <a class="btn btn-fantasma btn-pequeno" href="../login" data-rota="entrar" data-magnetico><span>Entrar</span></a>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-movel"><span class="sr">Abrir menu</span><i></i><i></i></button>
+  </div>
+  <div class="menu-movel" id="menu-movel" hidden>
+    <a href="#sincronia">Sincronia</a>
+    <a href="#semana">Semana</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="#sem-internet">Sem internet</a>
+    <a href="#aparelhos">Aparelhos</a>
+    <a class="btn btn-cheio" href="../signup"><span>Criar conta</span></a>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+  <!-- HERÓI -->
+  <section class="heroi" id="topo" aria-labelledby="titulo-heroi">
+    <div class="heroi-texto">
+      <p class="sobretitulo"><span class="pulso" aria-hidden="true"></span>Agenda, tarefas e planejamento compartilhados</p>
+      <h1 id="titulo-heroi" class="titulo-heroi">Sua rotina, <em>sincronizada</em> com quem importa.</h1>
+      <p class="heroi-lead">Crie agendas, convide pessoas e todo mundo vê os mesmos compromissos, tarefas e lembretes. Cada pessoa com o nível de acesso que você escolher.</p>
+      <div class="heroi-acoes">
+        <a class="btn btn-cheio" href="../signup" data-magnetico><span>Criar conta</span></a>
+        <a class="btn btn-fantasma" href="../onboarding" data-magnetico><span>Experimentar</span></a>
+      </div>
+      <p class="heroi-nota">Android, iPhone, iPad e computador.</p>
+    </div>
+    <div class="heroi-rolar" aria-hidden="true"><span>role para sincronizar</span><i></i></div>
+  </section>
+
+  <!-- PROBLEMA -->
+  <section class="problema" id="problema" aria-labelledby="titulo-problema">
+    <div class="faixa faixa-a" aria-hidden="true">
+      <div class="faixa-trilho">
+        <span>era terça ou quarta?</span><b>·</b><span>quem leva a vó no médico?</span><b>·</b><span>você sabia da reunião da escola?</span><b>·</b>
+        <span>era terça ou quarta?</span><b>·</b><span>quem leva a vó no médico?</span><b>·</b><span>você sabia da reunião da escola?</span><b>·</b>
+      </div>
+    </div>
+    <div class="problema-centro">
+      <h2 id="titulo-problema" class="titulo-secao">Combinar tudo por mensagem <em>sempre</em> deixa alguém de fora.</h2>
+      <div class="bolhas" aria-hidden="true">
+        <span class="bolha b1">era terça ou quarta?</span>
+        <span class="bolha b2 lado">quem leva a vó no médico?</span>
+        <span class="bolha b3">você sabia da reunião da escola?</span>
+      </div>
+      <p class="problema-lead">O SynCK junta tudo num calendário único, com o mesmo horário para todo mundo.</p>
+    </div>
+    <div class="faixa faixa-b" aria-hidden="true">
+      <div class="faixa-trilho">
+        <span>casal</span><b>✦</b><span>família</span><b>✦</b><span>amigos</span><b>✦</b><span>república</span><b>✦</b><span>equipe pequena</span><b>✦</b><span>grupo de estudo</span><b>✦</b><span>cuidadores</span><b>✦</b><span>viagens</span><b>✦</b>
+        <span>casal</span><b>✦</b><span>família</span><b>✦</b><span>amigos</span><b>✦</b><span>república</span><b>✦</b><span>equipe pequena</span><b>✦</b><span>grupo de estudo</span><b>✦</b><span>cuidadores</span><b>✦</b><span>viagens</span><b>✦</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- SINCRONIA (fixada) -->
+  <section class="sincronia" id="sincronia" aria-labelledby="titulo-sincronia">
+    <div class="sincronia-palco">
+      <div class="sincronia-texto">
+        <p class="sobretitulo">Como funciona</p>
+        <h2 id="titulo-sincronia" class="titulo-secao">Uma agenda só, <em>vista por todos</em>.</h2>
+        <div class="contador" aria-hidden="true">
+          <span class="contador-num"><span class="contador-rolo"><b>4</b><b>3</b><b>2</b><b>1</b></span></span>
+          <span class="contador-rotulo"><span class="cr-a">agendas separadas</span><span class="cr-b">agenda em sintonia</span></span>
+        </div>
+        <ol class="passos">
+          <li class="passo">
+            <h3>Cada um com a sua agenda.</h3>
+            <p>Ana, Bruno, Vó Lúcia e Theo anotam do seu jeito, em lugares diferentes. É aí que alguém fica sem saber.</p>
+          </li>
+          <li class="passo">
+            <h3>Toda mudança vai para o mesmo lugar.</h3>
+            <p>Você cria a agenda, convida por código ou por e-mail e escolhe o papel de cada pessoa: proprietário, administrador, editor, colaborador ou visualizador.</p>
+          </li>
+          <li class="passo">
+            <h3>E volta igual para todo mundo.</h3>
+            <p>Compromissos, tarefas e lembretes chegam sincronizados pela internet no aparelho de cada um. O que outra pessoa muda aparece sozinho.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="sincronia-barra" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <!-- SEMANA (claro) -->
+  <section class="semana claro" id="semana" aria-labelledby="titulo-semana">
+    <div class="cabeca-secao">
+      <p class="sobretitulo">Planejar</p>
+      <h2 id="titulo-semana" class="titulo-secao">Planeje o dia. <em>Desdobre</em> a semana.</h2>
+      <p class="lead">Na primeira abertura do dia, o SynCK pergunta o que você pretende fazer. Depois ajuda a encaixar a semana nos horários livres.</p>
+    </div>
+
+    <div class="papel-palco" aria-hidden="true">
+      <div class="papel" id="papel"></div>
+      <div class="papel-sombra"></div>
+    </div>
+    <p class="sr">Exemplo ilustrativo de semana compartilhada: segunda, planejar a semana; terça, levar a vó ao médico às 9h30; quarta, treino do Theo às 17h; quinta, reunião da escola às 19h; sexta, pagar a luz; sábado, mercado do mês; domingo, aniversário da Lia.</p>
+
+    <div class="planejar-grade">
+      <article class="cartao-claro cartao-hoje">
+        <p class="rotulo-mini">Primeira abertura do dia</p>
+        <h3 class="pergunta">O que você pretende fazer hoje?</h3>
+        <div class="campo-falso"><span class="digitado" data-texto="Levar a vó ao médico e passar no mercado"></span><i class="caret" aria-hidden="true"></i></div>
+        <p class="rotulo-mini">Sugestões do que você costuma fazer</p>
+        <ul class="sugestoes">
+          <li>Treino às 17h</li>
+          <li>Responder a escola</li>
+          <li>Reservar 1h para estudar</li>
+        </ul>
+      </article>
+      <article class="cartao-claro cartao-tarefa">
+        <p class="rotulo-mini">Tarefa da agenda Família</p>
+        <h3>Comprar o presente da Lia</h3>
+        <dl class="tarefa-meta">
+          <div><dt>Responsável</dt><dd><i style="--c:#FF6F4E"></i>Bruno</dd></div>
+          <div><dt>Prazo</dt><dd>sábado, 18h</dd></div>
+          <div><dt>Prioridade</dt><dd>importante</dd></div>
+        </dl>
+        <ul class="subtarefas">
+          <li class="feita"><span class="caixa" aria-hidden="true"></span>Escolher o livro</li>
+          <li class="feita"><span class="caixa" aria-hidden="true"></span>Comprar o papel de presente</li>
+          <li><span class="caixa" aria-hidden="true"></span>Escrever o cartão</li>
+        </ul>
+        <div class="progresso" aria-hidden="true"><i></i></div>
+        <p class="rotulo-mini">2 de 3 subtarefas · sem ocupar horário na agenda</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- PRIVACIDADE (claro) -->
+  <section class="privacidade claro" id="privacidade" aria-labelledby="titulo-privacidade">
+    <div class="cabeca-secao">
+      <p class="sobretitulo">Permissões</p>
+      <h2 id="titulo-privacidade" class="titulo-secao">Cada pessoa vê <em>só o que deve</em> ver.</h2>
+      <p class="lead">O mesmo evento, visto por três pessoas da mesma agenda. Troque a privacidade e veja o que muda para cada uma.</p>
+    </div>
+    <div class="privacidade-controle" role="radiogroup" aria-label="Privacidade do evento">
+      <button type="button" role="radio" aria-checked="true" data-nivel="members">Todos os membros</button>
+      <button type="button" role="radio" aria-checked="false" data-nivel="participants">Só participantes</button>
+      <button type="button" role="radio" aria-checked="false" data-nivel="private">Privado</button>
+      <button type="button" role="radio" aria-checked="false" data-nivel="busy">Ocupado</button>
+      <span class="controle-bolha" aria-hidden="true"></span>
+    </div>
+    <div class="visoes" aria-live="polite">
+      <article class="visao" data-pessoa="ana">
+        <header><i style="--c:#6FE3C6"></i><div><b>Ana</b><small>proprietária, criou o evento</small></div></header>
+        <div class="visao-cartao"><div class="visao-face"></div></div>
+      </article>
+      <article class="visao" data-pessoa="bruno">
+        <header><i style="--c:#FF6F4E"></i><div><b>Bruno</b><small>editor, participante</small></div></header>
+        <div class="visao-cartao"><div class="visao-face"></div></div>
+      </article>
+      <article class="visao" data-pessoa="theo">
+        <header><i style="--c:#A9B8FF"></i><div><b>Theo</b><small>visualizador, não participa</small></div></header>
+        <div class="visao-cartao"><div class="visao-face"></div></div>
+      </article>
+    </div>
+    <p class="nota-secao">Toda permissão é conferida no servidor, não só na tela. Quem é removido de uma agenda perde o acesso na hora.</p>
+  </section>
+
+  <!-- SEM INTERNET (claro) -->
+  <section class="offline claro" id="sem-internet" aria-labelledby="titulo-offline">
+    <div class="cabeca-secao">
+      <p class="sobretitulo">Funciona sem internet</p>
+      <h2 id="titulo-offline" class="titulo-secao">Sem sinal, <em>nada</em> se perde.</h2>
+      <p class="lead">Sem conexão, as mudanças entram numa fila no aparelho. Quando a internet volta, elas são enviadas sozinhas e entram no histórico de quem mudou o quê.</p>
+    </div>
+    <div class="offline-demo">
+      <div class="offline-painel">
+        <div class="interruptor-linha">
+          <span id="rotulo-conexao">Internet</span>
+          <button class="interruptor" type="button" role="switch" aria-checked="false" aria-labelledby="rotulo-conexao"><i></i></button>
+          <span class="estado-conexao" aria-live="polite">desligada</span>
+        </div>
+        <p class="rotulo-mini">Faça uma mudança</p>
+        <div class="acoes-offline">
+          <button type="button" class="chip-acao" data-acao="0">Concluir tarefa</button>
+          <button type="button" class="chip-acao" data-acao="1">Mover evento</button>
+          <button type="button" class="chip-acao" data-acao="2">Novo lembrete</button>
+        </div>
+        <div class="fila">
+          <p class="fila-titulo"><span>Fila de mudanças</span><b class="fila-total">0</b></p>
+          <ol class="fila-lista" aria-live="polite"></ol>
+          <p class="fila-vazia">Nada esperando. Tudo em dia.</p>
+        </div>
+      </div>
+      <div class="offline-nuvem" aria-hidden="true">
+        <div class="mini-orbe"><span></span><span></span></div>
+        <svg class="onda-sinal" viewBox="0 0 120 40"><path d="M2 20 Q 17 4 32 20 T 62 20 T 92 20 T 118 20"/></svg>
+      </div>
+      <div class="offline-historico">
+        <p class="rotulo-mini">Histórico da agenda</p>
+        <ol class="historico-lista" aria-live="polite">
+          <li><i style="--c:#CDB998"></i><span><b>Vó Lúcia</b> confirmou presença em “Aniversário da Lia”</span><time>ontem</time></li>
+        </ol>
+      </div>
+    </div>
+    <p class="nota-secao">Se duas pessoas mudam o mesmo item ao mesmo tempo, o app mostra o conflito para você resolver.</p>
+  </section>
+
+  <!-- RECURSOS (claro) -->
+  <section class="recursos claro" id="recursos" aria-labelledby="titulo-recursos">
+    <div class="cabeca-secao">
+      <p class="sobretitulo">No dia a dia</p>
+      <h2 id="titulo-recursos" class="titulo-secao">Pequenos cuidados que <em>evitam</em> o “ninguém me avisou”.</h2>
+    </div>
+    <div class="bento">
+      <article class="peca peca-lembrete" data-inclina>
+        <div class="peca-arte" aria-hidden="true">
+          <div class="notif n1"><b>SynCK</b><span>Levar a vó ao médico em 30 min</span><em>Abrir · Adiar 10 min</em></div>
+          <div class="notif n2"><b>SynCK</b><span>Reunião da escola às 19h</span></div>
+        </div>
+        <h3>Lembretes no celular de cada um</h3>
+        <p>No horário, minutos ou um dia antes. Com horário de silêncio e sem detalhes na tela bloqueada.</p>
+      </article>
+      <article class="peca peca-historico" data-inclina>
+        <div class="peca-arte" aria-hidden="true">
+          <ul class="linha-tempo">
+            <li><i style="--c:#FF6F4E"></i>Bruno moveu o treino para 17h</li>
+            <li><i style="--c:#6FE3C6"></i>Ana convidou Theo</li>
+            <li><i style="--c:#A9B8FF"></i>Theo concluiu “Lavar a louça”</li>
+          </ul>
+        </div>
+        <h3>Histórico de quem mudou o quê</h3>
+        <p>Cada alteração fica registrada, para ninguém precisar adivinhar.</p>
+      </article>
+      <article class="peca peca-horario" data-inclina>
+        <div class="peca-arte" aria-hidden="true">
+          <div class="grade-horario">
+            <span class="ocupado" style="--l:0;--t:0;--h:2"></span>
+            <span class="ocupado" style="--l:1;--t:1;--h:2"></span>
+            <span class="ocupado" style="--l:2;--t:0;--h:1"></span>
+            <span class="ocupado" style="--l:0;--t:4;--h:1"></span>
+            <span class="ocupado" style="--l:2;--t:4;--h:2"></span>
+            <span class="livre" style="--t:3;--h:1">livre para todos</span>
+          </div>
+        </div>
+        <h3>Encontrar horário em comum</h3>
+        <p>Mostra só os horários ocupados, sem os detalhes de ninguém. E dá para abrir uma enquete de horário.</p>
+      </article>
+      <article class="peca peca-rapida" data-inclina>
+        <div class="peca-arte" aria-hidden="true">
+          <div class="rapida-campo"><span class="rapida-texto" data-texto="Pagar luz todo dia 10 #casa"></span></div>
+          <div class="rapida-chips"><span>tarefa</span><span>todo dia 10</span><span>#casa</span></div>
+        </div>
+        <h3>Adição rápida em português</h3>
+        <p>Escreva como você fala, por exemplo “Reunião com Paulo terça das 14h às 15h”, e o app monta o item.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- APARELHOS (escuro) -->
+  <section class="aparelhos" id="aparelhos" aria-labelledby="titulo-aparelhos">
+    <div class="cabeca-secao">
+      <p class="sobretitulo">Onde funciona</p>
+      <h2 id="titulo-aparelhos" class="titulo-secao">A mesma agenda, <em>do jeito</em> de cada tela.</h2>
+      <p class="lead">No celular, abas embaixo. No tablet, menu lateral. No computador, menu lateral com o mês e os eventos do dia lado a lado.</p>
+    </div>
+    <div class="vitrine" aria-hidden="true">
+      <div class="aparelho computador" data-aparelho>
+        <div class="tela">
+          <aside class="lateral"><img src="marcas/synck.webp" alt="" width="480" height="335"><span class="ativo">Hoje</span><span>Calendário</span><span>Tarefas</span><span>Agendas</span><span>Perfil</span></aside>
+          <div class="mes">
+            <p class="tela-titulo">Calendário</p>
+            <div class="mes-grade"></div>
+          </div>
+          <div class="dia">
+            <p class="tela-titulo">quinta</p>
+            <div class="ev" style="--c:#6FE3C6"><b>09:00</b>Planejar a semana</div>
+            <div class="ev" style="--c:#FF6F4E"><b>17:00</b>Treino do Theo</div>
+            <div class="ev" style="--c:#CDB998"><b>19:00</b>Reunião da escola</div>
+          </div>
+        </div>
+        <div class="pe"></div>
+      </div>
+      <div class="aparelho tablet" data-aparelho>
+        <div class="tela">
+          <aside class="lateral"><span class="ativo">Hoje</span><span>Calendário</span><span>Tarefas</span><span>Agendas</span><span>Perfil</span></aside>
+          <div class="conteudo-tela">
+            <p class="tela-titulo">Hoje</p>
+            <div class="ev" style="--c:#FF6F4E"><b>09:30</b>Levar a vó ao médico</div>
+            <div class="ev" style="--c:#6FE3C6"><b>14:00</b>Reunião com Paulo</div>
+            <div class="tf"><span></span>Pagar luz</div>
+            <div class="tf feita"><span></span>Escolher o livro</div>
+          </div>
+        </div>
+      </div>
+      <div class="aparelho celular" data-aparelho>
+        <div class="tela">
+          <p class="tela-titulo">Hoje</p>
+          <div class="ev" style="--c:#FF6F4E"><b>09:30</b>Levar a vó ao médico</div>
+          <div class="ev" style="--c:#A9B8FF"><b>17:00</b>Treino do Theo</div>
+          <div class="tf"><span></span>Comprar o presente</div>
+          <nav class="abas"><span class="ativo">Hoje</span><span>Calendário</span><span>Tarefas</span><span>Agendas</span><span>Perfil</span></nav>
+        </div>
+      </div>
+    </div>
+    <ul class="onde">
+      <li><b>Android</b><span>app instalado pelo APK, com lembretes que tocam no celular</span></li>
+      <li><b>iPhone e iPad</b><span>versão web instalável, pela Tela de Início do Safari</span></li>
+      <li><b>Computador</b><span>no navegador ou instalado como aplicativo</span></li>
+    </ul>
+  </section>
+
+  <!-- CHAMADA FINAL (escuro, o orbe volta) -->
+  <section class="chamada" id="chamada" aria-labelledby="titulo-chamada">
+    <div class="chamada-texto">
+      <p class="sobretitulo">Comece pela sua casa</p>
+      <h2 id="titulo-chamada" class="titulo-chamada">Chame quem importa para <em>a mesma agenda</em>.</h2>
+      <p class="lead">Crie a primeira agenda, mande o código de convite por WhatsApp e pronto: todo mundo no mesmo horário.</p>
+      <div class="heroi-acoes">
+        <a class="btn btn-cheio" href="../signup" data-magnetico><span>Criar conta</span></a>
+        <a class="btn btn-fantasma" href="../login" data-rota="entrar" data-magnetico><span>Entrar</span></a>
+        <a class="btn btn-texto" href="../onboarding" data-magnetico><span>Experimentar</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape claro">
+  <div class="rodape-marca">
+    <img src="marcas/synck-hd.png" alt="Logo do SynCK: bola de cristal verde-água com névoa em espiral" width="600" height="538" loading="lazy">
+    <p class="rodape-frase">Sua rotina, <em>sincronizada</em> com quem importa.</p>
+  </div>
+  <nav class="rodape-links" aria-label="Rodapé">
+    <a href="#sincronia">Sincronia</a>
+    <a href="#semana">Semana</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="#sem-internet">Sem internet</a>
+    <a href="#aparelhos">Aparelhos</a>
+  </nav>
+  <p class="rodape-assina">Um produto CK Group · Conscious Knowledge</p>
+  <p class="rodape-nota">Nomes, compromissos e horários desta página são ilustrativos.</p>
+</footer>
+
+
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="vendor/gsap/SplitText.min.js"></script>
+<script src="vendor/gsap/CustomEase.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
